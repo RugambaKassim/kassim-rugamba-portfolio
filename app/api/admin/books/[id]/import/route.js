@@ -15,7 +15,7 @@ export async function POST(request, { params }) {
     const { id: rawId } = await params;
     const id = parseId(rawId);
     if (!id) return notFound();
-    const db = getDb();
+    const db = (await getDb());
     const book = db.prepare('SELECT * FROM books WHERE id = ?').get(id);
     if (!book) return notFound();
     const form = await request.formData();
@@ -45,15 +45,15 @@ export async function POST(request, { params }) {
 
     const media = await saveUpload(new File([buffer], name, { type: file.type || '' }), ['document']);
     const now = nowIso();
-    const save = db.transaction(() => {
-      db.prepare('DELETE FROM book_pages WHERE book_id = ?').run(id);
+    const save = db.transaction(async () => {
+      await db.prepare('DELETE FROM book_pages WHERE book_id = ?').run(id);
       const insert = db.prepare('INSERT INTO book_pages (book_id, page_number, content_html, sort_order) VALUES (?, ?, ?, ?)');
-      pages.forEach((html, index) => insert.run(id, index + 1, html, index));
-      db.prepare('UPDATE books SET file_media_id = ?, updated_at = ? WHERE id = ?').run(media.id, now, id);
+      for (const [index, html] of pages.entries()) await insert.run(id, index + 1, html, index);
+      await db.prepare('UPDATE books SET file_media_id = ?, updated_at = ? WHERE id = ?').run(media.id, now, id);
     });
-    save();
-    logActivity('imported', 'book', id, `Imported ${pages.length} pages from ${cleanText(name, 100)}`);
-    return Response.json({ ok: true, importedPages: pages.length, item: getAdminBookById(id) });
+    await save();
+    (await logActivity('imported', 'book', id, `Imported ${pages.length} pages from ${cleanText(name, 100)}`));
+    return Response.json({ ok: true, importedPages: pages.length, item: (await getAdminBookById(id)) });
   } catch (error) {
     return serverError(error);
   }
