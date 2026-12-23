@@ -9,17 +9,17 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const project = await (await getProjectBySlug(slug));
   if (!project) return { title: 'Project not found' };
   return { title: project.title, description: project.summary };
 }
 
 export default async function ProjectPage({ params }) {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const project = await (await getProjectBySlug(slug));
   if (!project) notFound();
 
-  const all = getProjects();
+  const all = await (await getProjects());
   const position = all.findIndex((item) => item.id === project.id);
   const previous = all[(position - 1 + all.length) % all.length];
   const next = all[(position + 1) % all.length];
@@ -133,7 +133,7 @@ export default async function ProjectPage({ params }) {
               </a>
             )}
             <a href="mailto:kassim.rugamba@um6p.ma?subject=Question%20about%20a%20project" className="text-link">
-              Discuss this project <Icon name="mail" size={16} />
+              Discuss this project <Icon name="arrowUpRight" size={16} />
             </a>
           </aside>
         </div>

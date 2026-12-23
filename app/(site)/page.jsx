@@ -55,20 +55,20 @@ function LeaderHead({ entry, index }) {
 }
 
 export default async function HomePage() {
-  const profile = getProfile();
-  const settings = getPublicSettings();
-  const education = getEducation();
-  const experience = getExperience();
-  const projects = getProjects();
-  const research = getResearch();
-  const books = getPublishedBooks();
-  const certificates = getCertificates();
-  const leadership = getLeadership();
-  const awards = getAwards();
-  const skills = getSkills();
-  const languages = getLanguages();
-  const gallery = getGallery();
-  const cv = getDefaultCv();
+  const profile = await (await getProfile());
+  const settings = await (await getPublicSettings());
+  const education = await (await getEducation());
+  const experience = await (await getExperience());
+  const projects = await (await getProjects());
+  const research = await (await getResearch());
+  const books = await (await getPublishedBooks());
+  const certificates = await (await getCertificates());
+  const leadership = await (await getLeadership());
+  const awards = await (await getAwards());
+  const skills = await (await getSkills());
+  const languages = await (await getLanguages());
+  const gallery = await (await getGallery());
+  const cv = await (await getDefaultCv());
   const cvUrl = cv ? `/api/public/cv?v=${encodeURIComponent(cv.updated_at)}` : null;
 
   const featuredResearch = research.find((item) => item.featured) || research[0];
@@ -144,9 +144,7 @@ export default async function HomePage() {
           </Reveal>
           <div className="about-grid">
             <Reveal className="about-bio">
-              {profile.bioParagraphs.map((paragraph, index) => (
-                <p key={paragraph} className={index === 0 ? 'about-lead' : ''}>{paragraph}</p>
-              ))}
+              {profile.bioParagraphs.map((paragraph) => <p key={paragraph} className="about-lead">{paragraph}</p>)}
             </Reveal>
             <Reveal className="about-aside" delay={100}>
               <div className="aside-block">

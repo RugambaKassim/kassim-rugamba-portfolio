@@ -6,9 +6,9 @@ import { getDefaultCv, getProfile, getPublicSettings } from '@/lib/queries';
 export const dynamic = 'force-dynamic';
 
 export default async function SiteLayout({ children }) {
-  const profile = getProfile();
-  const settings = getPublicSettings();
-  const cv = getDefaultCv();
+  const profile = await (await getProfile());
+  const settings = await (await getPublicSettings());
+  const cv = await (await getDefaultCv());
   const cvUrl = cv ? `/api/public/cv?v=${encodeURIComponent(cv.updated_at)}` : null;
   const style = {
     '--burgundy': settings.accent_color || '#762B3B',

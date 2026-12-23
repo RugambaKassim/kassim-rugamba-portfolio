@@ -13,16 +13,16 @@ function citationFor(item) {
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const item = getResearchBySlug(slug);
+  const item = await (await getResearchBySlug(slug));
   if (!item) return { title: 'Research not found' };
   return { title: item.title, description: item.summary };
 }
 
 export default async function ResearchPage({ params }) {
   const { slug } = await params;
-  const item = getResearchBySlug(slug);
+  const item = await (await getResearchBySlug(slug));
   if (!item) notFound();
-  const all = getResearch();
+  const all = await (await getResearch());
   const position = all.findIndex((entry) => entry.id === item.id);
   const next = all[(position + 1) % all.length];
   const previous = all[(position - 1 + all.length) % all.length];
