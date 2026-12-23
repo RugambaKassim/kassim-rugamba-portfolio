@@ -10,11 +10,10 @@ const ALLOWED = ['education', 'experience', 'leadership', 'awards', 'skills', 'l
 export default async function AdminCollectionPage({ params }) {
   const { collection } = await params;
   if (!ALLOWED.includes(collection)) notFound();
-  const config = getCollection(collection);
+  const config = (await getCollection(collection));
   if (!config) notFound();
-  const items = getDb()
-    .prepare(`SELECT * FROM ${config.table} ORDER BY ${config.order}`)
-    .all()
-    .map((row) => serializeCollectionRow(row, config));
+  const db = await getDb();
+  const rows = await db.prepare(`SELECT * FROM ${config.table} ORDER BY ${config.order}`).all();
+  const items = rows.map((row) => serializeCollectionRow(row, config));
   return <CrudManager type={collection} initialItems={items} />;
 }

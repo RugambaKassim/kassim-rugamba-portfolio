@@ -12,7 +12,7 @@ function formatWhen(value) {
 }
 
 export default async function AdminOverviewPage() {
-  const data = getAdminOverview();
+  const data = await (await getAdminOverview());
   const stats = [
     ['Published projects', data.publishedProjects, '/admin/projects', 'arrowUpRight'],
     ['Draft projects', data.draftProjects, '/admin/projects', 'edit'],
