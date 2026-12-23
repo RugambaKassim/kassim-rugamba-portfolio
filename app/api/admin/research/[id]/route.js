@@ -14,21 +14,21 @@ export async function PATCH(request, { params }) {
     const { id: rawId } = await params;
     const id = parseId(rawId);
     if (!id) return notFound();
-    const db = getDb();
+    const db = (await getDb());
     const existing = db.prepare('SELECT * FROM research WHERE id = ?').get(id);
     if (!existing) return notFound();
-    const body = await readJson(request);
+    const body = await (await readJson(request));
     const data = prepareFields(body, RESEARCH_FIELDS);
     const problem = validateResearchData(data);
     if (problem) return badRequest(problem);
     if (Object.prototype.hasOwnProperty.call(body, 'slug')) {
-      data.slug = uniqueSlug('research', data.slug || data.title || existing.title, id);
+      data.slug = (await uniqueSlug('research', data.slug || data.title || existing.title, id));
     } else {
       delete data.slug;
     }
-    updateRecord('research', id, data);
-    logActivity('updated', 'research', id, cleanText(data.title || existing.title, 120));
-    return Response.json({ item: getResearch(true).find((item) => item.id === id) });
+    (await updateRecord('research', id, data));
+    (await logActivity('updated', 'research', id, cleanText(data.title || existing.title, 120)));
+    return Response.json({ item: (await getResearch(true)).find((item) => item.id === id) });
   } catch (error) {
     return serverError(error);
   }
@@ -41,11 +41,11 @@ export async function DELETE(request, { params }) {
     const { id: rawId } = await params;
     const id = parseId(rawId);
     if (!id) return notFound();
-    const db = getDb();
+    const db = (await getDb());
     const existing = db.prepare('SELECT * FROM research WHERE id = ?').get(id);
     if (!existing) return notFound();
     db.prepare('DELETE FROM research WHERE id = ?').run(id);
-    logActivity('deleted', 'research', id, cleanText(existing.title, 120));
+    (await logActivity('deleted', 'research', id, cleanText(existing.title, 120)));
     return Response.json({ ok: true });
   } catch (error) {
     return serverError(error);

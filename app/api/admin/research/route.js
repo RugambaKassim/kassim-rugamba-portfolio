@@ -22,27 +22,27 @@ export function validateResearchData(data) {
 export async function GET(request) {
   const auth = await requireApiOwner(request);
   if (auth.error) return auth.error;
-  return Response.json({ items: getResearch(true) });
+  return Response.json({ items: (await getResearch(true)) });
 }
 
 export async function POST(request) {
   const auth = await requireApiOwner(request, { mutation: true });
   if (auth.error) return auth.error;
   try {
-    const body = await readJson(request);
+    const body = await (await readJson(request));
     const data = prepareFields(body, RESEARCH_FIELDS);
     if (!String(data.title || '').trim()) return badRequest('Research title is required.');
     const problem = validateResearchData(data);
     if (problem) return badRequest(problem);
-    data.slug = uniqueSlug('research', data.slug || data.title);
+    data.slug = (await uniqueSlug('research', data.slug || data.title));
     if (data.contributions === undefined) data.contributions = '[]';
     if (data.status === undefined) data.status = 'draft';
     if (data.sort_order === undefined) {
-      data.sort_order = Number(getDb().prepare('SELECT COALESCE(MAX(sort_order), -1) AS max FROM research').get().max) + 1;
+      data.sort_order = Number((await getDb()).prepare('SELECT COALESCE(MAX(sort_order), -1) AS max FROM research').get().max) + 1;
     }
-    const id = insertRecord('research', data);
-    logActivity('created', 'research', id, cleanText(data.title, 120));
-    return Response.json({ item: getResearch(true).find((item) => item.id === id) }, { status: 201 });
+    const id = (await insertRecord('research', data));
+    (await logActivity('created', 'research', id, cleanText(data.title, 120)));
+    return Response.json({ item: (await getResearch(true)).find((item) => item.id === id) }, { status: 201 });
   } catch (error) {
     return serverError(error);
   }
