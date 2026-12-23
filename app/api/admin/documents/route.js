@@ -12,14 +12,14 @@ export const CV_TYPES = ['General professional CV', 'Academic CV', 'Research CV'
 export async function GET(request) {
   const auth = await requireApiOwner(request);
   if (auth.error) return auth.error;
-  return Response.json({ items: getAdminDocuments() });
+  return Response.json({ items: (await getAdminDocuments()) });
 }
 
 export async function POST(request) {
   const auth = await requireApiOwner(request, { mutation: true });
   if (auth.error) return auth.error;
   try {
-    const body = await readJson(request);
+    const body = await (await readJson(request));
     const data = prepareFields(body, DOCUMENT_FIELDS);
     if (!String(data.title || '').trim()) return badRequest('Document title is required.');
     if (data.cv_type && !CV_TYPES.includes(data.cv_type)) return badRequest('Choose a valid CV type.');
@@ -27,15 +27,15 @@ export async function POST(request) {
     if (data.is_public === undefined) data.is_public = 1;
     if (data.is_default === undefined) data.is_default = 0;
     if (data.sort_order === undefined) {
-      data.sort_order = Number(getDb().prepare('SELECT COALESCE(MAX(sort_order), -1) AS max FROM documents').get().max) + 1;
+      data.sort_order = Number((await getDb()).prepare('SELECT COALESCE(MAX(sort_order), -1) AS max FROM documents').get().max) + 1;
     }
-    const db = getDb();
-    const id = db.transaction(() => {
-      if (data.is_default) db.prepare('UPDATE documents SET is_default = 0').run();
-      return insertRecord('documents', data);
-    })();
-    logActivity('created', 'document', id, cleanText(data.title, 100));
-    return Response.json({ item: getAdminDocuments().find((item) => item.id === id) }, { status: 201 });
+    const db = (await getDb());
+    const id = await db.transaction(async () => {
+      if (data.is_default) await db.prepare('UPDATE documents SET is_default = 0').run();
+      return await insertRecord('documents', data);
+    });
+    (await logActivity('created', 'document', id, cleanText(data.title, 100)));
+    return Response.json({ item: (await getAdminDocuments()).find((item) => item.id === id) }, { status: 201 });
   } catch (error) {
     return serverError(error);
   }

@@ -27,14 +27,14 @@ export function validateCertificateData(data) {
 export async function GET(request) {
   const auth = await requireApiOwner(request);
   if (auth.error) return auth.error;
-  return Response.json({ items: getAdminCertificates() });
+  return Response.json({ items: (await getAdminCertificates()) });
 }
 
 export async function POST(request) {
   const auth = await requireApiOwner(request, { mutation: true });
   if (auth.error) return auth.error;
   try {
-    const body = await readJson(request);
+    const body = await (await readJson(request));
     const data = prepareFields(body, CERTIFICATE_FIELDS);
     if (!String(data.title || '').trim()) return badRequest('Certificate title is required.');
     const problem = validateCertificateData(data);
@@ -44,11 +44,11 @@ export async function POST(request) {
     if (data.verify_public === undefined) data.verify_public = 0;
     if (data.download_enabled === undefined) data.download_enabled = 1;
     if (data.sort_order === undefined) {
-      data.sort_order = Number(getDb().prepare('SELECT COALESCE(MAX(sort_order), -1) AS max FROM certificates').get().max) + 1;
+      data.sort_order = Number((await getDb()).prepare('SELECT COALESCE(MAX(sort_order), -1) AS max FROM certificates').get().max) + 1;
     }
-    const id = insertRecord('certificates', data);
-    logActivity('created', 'certificate', id, cleanText(data.title, 120));
-    return Response.json({ item: getAdminCertificates().find((item) => item.id === id) }, { status: 201 });
+    const id = (await insertRecord('certificates', data));
+    (await logActivity('created', 'certificate', id, cleanText(data.title, 120)));
+    return Response.json({ item: (await getAdminCertificates()).find((item) => item.id === id) }, { status: 201 });
   } catch (error) {
     return serverError(error);
   }
