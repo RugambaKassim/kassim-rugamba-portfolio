@@ -12,7 +12,7 @@ const URL_FIELDS = ['linkedin', 'researchgate'];
 export async function GET(request) {
   const auth = await requireApiOwner(request);
   if (auth.error) return auth.error;
-  const db = getDb();
+  const db = (await getDb());
   const row = db.prepare('SELECT * FROM profile WHERE id = 1').get();
   return Response.json({ profile: row });
 }
@@ -21,8 +21,8 @@ export async function PATCH(request) {
   const auth = await requireApiOwner(request, { mutation: true });
   if (auth.error) return auth.error;
   try {
-    const body = await readJson(request);
-    const db = getDb();
+    const body = await (await readJson(request));
+    const db = (await getDb());
     const existing = db.prepare('SELECT * FROM profile WHERE id = 1').get();
     if (!existing) return notFound();
     const sets = [];
@@ -56,8 +56,8 @@ export async function PATCH(request) {
     sets.push('updated_at = ?');
     values.push(nowIso(), 1);
     db.prepare(`UPDATE profile SET ${sets.join(', ')} WHERE id = ?`).run(...values);
-    logActivity('updated', 'profile', 1, 'Personal profile updated');
-    return Response.json({ ok: true, profile: getProfile() });
+    (await logActivity('updated', 'profile', 1, 'Personal profile updated'));
+    return Response.json({ ok: true, profile: (await getProfile()) });
   } catch (error) {
     return serverError(error);
   }

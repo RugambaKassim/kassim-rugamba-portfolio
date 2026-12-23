@@ -24,14 +24,14 @@ export function validateGalleryData(data) {
 export async function GET(request) {
   const auth = await requireApiOwner(request);
   if (auth.error) return auth.error;
-  return Response.json({ items: getGallery(true) });
+  return Response.json({ items: (await getGallery(true)) });
 }
 
 export async function POST(request) {
   const auth = await requireApiOwner(request, { mutation: true });
   if (auth.error) return auth.error;
   try {
-    const body = await readJson(request);
+    const body = await (await readJson(request));
     const data = prepareFields(body, GALLERY_FIELDS);
     const problem = validateGalleryData(data);
     if (problem) return badRequest(problem);
@@ -40,11 +40,11 @@ export async function POST(request) {
     if (!data.focal_point) data.focal_point = '50% 50%';
     if (data.published === undefined) data.published = 1;
     if (data.sort_order === undefined) {
-      data.sort_order = Number(getDb().prepare('SELECT COALESCE(MAX(sort_order), -1) AS max FROM gallery').get().max) + 1;
+      data.sort_order = Number((await getDb()).prepare('SELECT COALESCE(MAX(sort_order), -1) AS max FROM gallery').get().max) + 1;
     }
-    const id = insertRecord('gallery', data);
-    logActivity('created', 'gallery', id, cleanText(data.title || data.category, 100));
-    return Response.json({ item: getGallery(true).find((item) => item.id === id) }, { status: 201 });
+    const id = (await insertRecord('gallery', data));
+    (await logActivity('created', 'gallery', id, cleanText(data.title || data.category, 100)));
+    return Response.json({ item: (await getGallery(true)).find((item) => item.id === id) }, { status: 201 });
   } catch (error) {
     return serverError(error);
   }
