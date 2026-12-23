@@ -62,7 +62,7 @@ export async function POST(request) {
   }
 
   try {
-    const db = getDb();
+    const db = (await getDb());
     db.prepare(
       `INSERT INTO messages (name, email, organization, subject_category, subject, message, status, ip_hash, created_at)
        VALUES (?, ?, ?, ?, ?, ?, 'new', ?, ?)`
