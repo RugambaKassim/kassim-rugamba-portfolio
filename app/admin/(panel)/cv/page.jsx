@@ -3,6 +3,7 @@ import { getAdminDocuments } from '@/lib/queries';
 
 export const dynamic = 'force-dynamic';
 
-export default function AdminCvPage() {
-  return <CvManager initialItems={getAdminDocuments()} />;
+export default async function AdminCvPage() {
+  const items = await (await getAdminDocuments());
+  return <CvManager initialItems={items} />;
 }

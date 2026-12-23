@@ -1,10 +1,10 @@
 import ProfileForm from '@/components/admin/ProfileForm';
-import { getDb } from '@/lib/db';
+import { getProfile } from '@/lib/queries';
 
 export const dynamic = 'force-dynamic';
 
-export default function AdminProfilePage() {
-  const profile = getDb().prepare('SELECT * FROM profile WHERE id = 1').get();
+export default async function AdminProfilePage() {
+  const profile = await getProfile();
   return (
     <>
       <div className="admin-page-head">

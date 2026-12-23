@@ -3,6 +3,7 @@ import { getAdminProjects } from '@/lib/queries';
 
 export const dynamic = 'force-dynamic';
 
-export default function AdminProjectsPage() {
-  return <ProjectManager initialItems={getAdminProjects()} />;
+export default async function AdminProjectsPage() {
+  const items = await (await getAdminProjects());
+  return <ProjectManager initialItems={items} />;
 }

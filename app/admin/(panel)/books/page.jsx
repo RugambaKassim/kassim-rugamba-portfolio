@@ -3,6 +3,7 @@ import { getAdminBooks } from '@/lib/queries';
 
 export const dynamic = 'force-dynamic';
 
-export default function AdminBooksPage() {
-  return <BookManager initialItems={getAdminBooks()} />;
+export default async function AdminBooksPage() {
+  const items = await (await getAdminBooks());
+  return <BookManager initialItems={items} />;
 }

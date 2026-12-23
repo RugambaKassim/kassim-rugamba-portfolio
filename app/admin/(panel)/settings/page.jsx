@@ -3,8 +3,8 @@ import { getSettings } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
-export default function AdminSettingsPage() {
-  const settings = getSettings();
+export default async function AdminSettingsPage() {
+  const settings = await (await getSettings());
   return (
     <>
       <div className="admin-page-head">

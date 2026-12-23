@@ -11,7 +11,7 @@ export const metadata = {
 
 export default async function AdminPanelLayout({ children }) {
   const user = await requireOwner();
-  const newMessages = getDb().prepare("SELECT COUNT(*) AS count FROM messages WHERE status = 'new'").get().count;
+  const newMessages = (await getDb()).prepare("SELECT COUNT(*) AS count FROM messages WHERE status = 'new'").get().count;
   return (
     <AdminShell user={user} newMessages={newMessages}>
       {children}

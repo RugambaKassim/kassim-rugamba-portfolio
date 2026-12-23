@@ -3,6 +3,7 @@ import { getGallery } from '@/lib/queries';
 
 export const dynamic = 'force-dynamic';
 
-export default function AdminVideosPage() {
-  return <GalleryManager mediaType="video" initialItems={getGallery(true)} />;
+export default async function AdminVideosPage() {
+  const items = await (await getGallery(true));
+  return <GalleryManager mediaType="video" initialItems={items} />;
 }

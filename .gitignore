@@ -1,8 +1,10 @@
-node_modules/
-.next/
-out/
-data/
+node_modules
+.next
 .env.local
-freebuff-sites-build/
-.open-next/
+.env
+data
 *.log
+.DS_Store
+/freebuff-sites-build/
+/.open-next/
+/.wrangler/
