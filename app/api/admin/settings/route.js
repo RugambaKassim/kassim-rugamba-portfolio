@@ -20,14 +20,14 @@ const KEYS = [
 export async function GET(request) {
   const auth = await requireApiOwner(request);
   if (auth.error) return auth.error;
-  return Response.json({ settings: getSettings() });
+  return Response.json({ settings: (await getSettings()) });
 }
 
 export async function PATCH(request) {
   const auth = await requireApiOwner(request, { mutation: true });
   if (auth.error) return auth.error;
   try {
-    const body = await readJson(request);
+    const body = await (await readJson(request));
     let changed = 0;
     for (const key of KEYS) {
       if (!Object.prototype.hasOwnProperty.call(body, key)) continue;
@@ -38,8 +38,8 @@ export async function PATCH(request) {
       changed += 1;
     }
     if (!changed) return badRequest('No changes to save.');
-    logActivity('updated', 'settings', 'site', 'Website settings updated');
-    return Response.json({ ok: true, settings: getSettings() });
+    (await logActivity('updated', 'settings', 'site', 'Website settings updated'));
+    return Response.json({ ok: true, settings: (await getSettings()) });
   } catch (error) {
     return serverError(error);
   }
